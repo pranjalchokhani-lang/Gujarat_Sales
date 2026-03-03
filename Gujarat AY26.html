@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/vega@6.2.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@6.4.1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@7.1.0"></script>
+</head>
+<body>
+  <div id="vis"/>
+  <script>
+    const spec = {
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 1300,
+  "height": 700,
+  "title": {
+    "text": "Gujarat - District wise market penetration",
+    "fontSize": 32,
+    "anchor": "start",
+    "offset": 45
+  },
+  "data": {
+    "values": [
+      {"Key": "Ahmedabad", "Pop": 140, "PCI": 4, "Pen": 13.8, "Allen": 1927},
+      {"Key": "Surat", "Pop": 131, "PCI": 2.5, "Pen": 11.7, "Allen": 1537},
+      {"Key": "BanasKantha", "Pop": 65, "PCI": 1.5, "Pen": 1.3, "Allen": 86},
+      {"Key": "Rajkot", "Pop": 65, "PCI": 2.5, "Pen": 13.9, "Allen": 906},
+      {"Key": "Vadodara", "Pop": 52, "PCI": 3, "Pen": 22.2, "Allen": 1152},
+      {"Key": "Dahod", "Pop": 41, "PCI": 0.9, "Pen": 1.3, "Allen": 52},
+      {"Key": "Bhavnagar", "Pop": 49, "PCI": 1.7, "Pen": 0.4, "Allen": 19},
+      {"Key": "Kutch", "Pop": 30, "PCI": 2.6, "Pen": 4.8, "Allen": 145},
+      {"Key": "Anand", "Pop": 36, "PCI": 1.4, "Pen": 0.9, "Allen": 31},
+      {"Key": "Kheda", "Pop": 33, "PCI": 1.4, "Pen": 1.5, "Allen": 51},
+      {"Key": "Mahesana", "Pop": 40, "PCI": 2.3, "Pen": 1.1, "Allen": 43},
+      {"Key": "Valsad", "Pop": 34, "PCI": 2.2, "Pen": 3.6, "Allen": 121},
+      {"Key": "Panchmahal", "Pop": 29, "PCI": 0.9, "Pen": 1.6, "Allen": 47},
+      {"Key": "Gandhinagar", "Pop": 41, "PCI": 3.7, "Pen": 15.3, "Allen": 627},
+      {"Key": "Sabarkantha", "Pop": 29, "PCI": 1.6, "Pen": 3.2, "Allen": 94},
+      {"Key": "Bharuch", "Pop": 25, "PCI": 3.1, "Pen": 7.9, "Allen": 197},
+      {"Key": "Surendranagar", "Pop": 24, "PCI": 1.9, "Pen": 2.5, "Allen": 60},
+      {"Key": "Patan", "Pop": 24, "PCI": 1.9, "Pen": 1.5, "Allen": 37},
+      {"Key": "Junagadh", "Pop": 29, "PCI": 1.3, "Pen": 2, "Allen": 58},
+      {"Key": "Navsari", "Pop": 29, "PCI": 2.2, "Pen": 1.1, "Allen": 33},
+      {"Key": "Amreli", "Pop": 22, "PCI": 1.5, "Pen": 1.8, "Allen": 39},
+      {"Key": "Jamnagar", "Pop": 22, "PCI": 2.9, "Pen": 3.3, "Allen": 73},
+      {"Key": "Aravalli", "Pop": 24, "PCI": 1.6, "Pen": 3, "Allen": 73},
+      {"Key": "Gir Somnath", "Pop": 23, "PCI": 1.3, "Pen": 3.5, "Allen": 81},
+      {"Key": "Mahisagar", "Pop": 22, "PCI": 1, "Pen": 1.5, "Allen": 32},
+      {"Key": "Morbi", "Pop": 18, "PCI": 2.4, "Pen": 3.6, "Allen": 64},
+      {"Key": "Chhota Udaipur", "Pop": 14, "PCI": 3, "Pen": 0.5, "Allen": 7},
+      {"Key": "Botad", "Pop": 12, "PCI": 2.8, "Pen": 0.9, "Allen": 11},
+      {"Key": "Tapi", "Pop": 13, "PCI": 2.5, "Pen": 3.2, "Allen": 41},
+      {"Key": "Devbhumi Dwaraka", "Pop": 9, "PCI": 2.9, "Pen": 1, "Allen": 9},
+      {"Key": "Narmada", "Pop": 9, "PCI": 3.1, "Pen": 0.2, "Allen": 2},
+      {"Key": "Porbandar", "Pop": 10, "PCI": 1.3, "Pen": 2.7, "Allen": 27},
+      {"Key": "Dang", "Pop": 5, "PCI": 1.5, "Pen": 0.2, "Allen": 1}
+    ]
+  },
+  "transform": [
+    {"calculate": "datum.Pop * datum.PCI", "as": "Potential"},
+    {
+      "calculate": "datum.Potential >= 60 && datum.Pen >= 7 ? 'Winners' : datum.Potential >= 60 && datum.Pen < 7 ? 'Untapped High Potential' : 'Low Potential Markets'",
+      "as": "LegendHead"
+    }
+  ],
+  "layer": [
+    {
+      "mark": {
+        "type": "rule",
+        "color": "black",
+        "strokeWidth": 2.5,
+        "opacity": 0.8
+      },
+      "encoding": {"x": {"datum": 2}}
+    },
+    {
+      "mark": {
+        "type": "rule",
+        "color": "black",
+        "strokeWidth": 2.5,
+        "opacity": 0.8
+      },
+      "encoding": {"y": {"datum": 20}}
+    },
+    {
+      "params": [
+        {"name": "grid", "select": "interval", "bind": "scales"},
+        {
+          "name": "hover",
+          "select": {"type": "point", "on": "mouseover", "clear": "mouseout"}
+        }
+      ],
+      "mark": {"type": "circle", "stroke": "black", "strokeWidth": 1.5},
+      "encoding": {
+        "x": {
+          "field": "PCI",
+          "type": "quantitative",
+          "title": "Per capita income (Rs Lakhs)",
+          "scale": {"domain": [0, 4.5]},
+          "axis": {
+            "titleFontSize": 26,
+            "labelFontSize": 18,
+            "grid": true,
+            "gridColor": "#eeeeee",
+            "gridDash": [4, 4]
+          }
+        },
+        "y": {
+          "field": "Pop",
+          "type": "quantitative",
+          "title": "G11-12 District Student Population (k)",
+          "scale": {"domain": [0, 150]},
+          "axis": {
+            "titleFontSize": 26,
+            "labelFontSize": 18,
+            "grid": true,
+            "gridColor": "#eeeeee",
+            "gridDash": [4, 4]
+          }
+        },
+        "size": {"value": 1100},
+        "color": {
+          "field": "LegendHead",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Winners",
+              "Untapped High Potential",
+              "Low Potential Markets"
+            ],
+            "range": ["#27AE60", "#E74C3C", "#EBEDEF"]
+          },
+          "legend": {
+            "orient": "top-right",
+            "direction": "vertical",
+            "title": ["Allen penetration", "per 1k"],
+            "titleFontSize": 18,
+            "labelFontSize": 14,
+            "symbolSize": 200,
+            "padding": 15,
+            "background": "white",
+            "strokeColor": "#cccccc",
+            "cornerRadius": 5
+          }
+        },
+        "tooltip": [
+          {"field": "Key", "title": "District"},
+          {"field": "Allen", "title": "Allen Students"},
+          {"field": "Pop", "title": "Dist G11-12 (k)"},
+          {"field": "PCI", "title": "Per capita income (Rs Lakhs)"},
+          {"field": "Pen", "title": "Allen student per 1k", "format": ".1f"}
+        ],
+        "opacity": {
+          "condition": [
+            {
+              "test": "datum.LegendHead === 'Low Potential Markets'",
+              "value": 0.3
+            }
+          ],
+          "value": 1
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 20,
+        "fontSize": 14,
+        "fontWeight": "bold"
+      },
+      "encoding": {
+        "x": {"field": "PCI", "type": "quantitative"},
+        "y": {"field": "Pop", "type": "quantitative"},
+        "text": {"field": "Key", "type": "nominal"},
+        "color": {
+          "condition": [
+            {
+              "test": "datum.LegendHead === 'Low Potential Markets'",
+              "value": "#D5D8DC"
+            }
+          ],
+          "value": "black"
+        }
+      }
+    }
+  ],
+  "config": {
+    "$schema": "https://vega.github.io/schema/vega-lite/v4.17.0.json",
+    "config": {"view": {"continuousHeight": 300, "continuousWidth": 400}},
+    "data": {"name": "data-09245b745a98609b7c539a235d0a9a9b"},
+    "datasets": {
+      "data-09245b745a98609b7c539a235d0a9a9b": [
+        {
+          "ALLEN_G11-12": 1927,
+          "ALLEN_per_1000": 13.8,
+          "Action_Quadrant": "0. Current Hubs",
+          "G11-12(k)": 140,
+          "G6-12(k)": 700,
+          "Key": "Ahmedabad",
+          "Market_Potential_Index": 560,
+          "PCI(Rs L)": 4,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 138073
+        },
+        {
+          "ALLEN_G11-12": 1537,
+          "ALLEN_per_1000": 11.7,
+          "Action_Quadrant": "0. Current Hubs",
+          "G11-12(k)": 131,
+          "G6-12(k)": 621,
+          "Key": "Surat",
+          "Market_Potential_Index": 327.5,
+          "PCI(Rs L)": 2.5,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 129463
+        },
+        {
+          "ALLEN_G11-12": 86,
+          "ALLEN_per_1000": 1.3,
+          "Action_Quadrant": "1. Goldmine",
+          "G11-12(k)": 65,
+          "G6-12(k)": 346,
+          "Key": "BanasKantha",
+          "Market_Potential_Index": 97.5,
+          "PCI(Rs L)": 1.5,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 64914
+        },
+        {
+          "ALLEN_G11-12": 906,
+          "ALLEN_per_1000": 13.9,
+          "Action_Quadrant": "0. Current Hubs",
+          "G11-12(k)": 65,
+          "G6-12(k)": 300,
+          "Key": "Rajkot",
+          "Market_Potential_Index": 162.5,
+          "PCI(Rs L)": 2.5,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 64094
+        },
+        {
+          "ALLEN_G11-12": 1152,
+          "ALLEN_per_1000": 22.2,
+          "Action_Quadrant": "0. Current Hubs",
+          "G11-12(k)": 52,
+          "G6-12(k)": 287,
+          "Key": "Vadodara",
+          "Market_Potential_Index": 156,
+          "PCI(Rs L)": 3,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 50848
+        },
+        {
+          "ALLEN_G11-12": 52,
+          "ALLEN_per_1000": 1.3,
+          "Action_Quadrant": "4. Deprioritize",
+          "G11-12(k)": 41,
+          "G6-12(k)": 257,
+          "Key": "Dahod",
+          "Market_Potential_Index": 36.9,
+          "PCI(Rs L)": 0.9,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 40948
+        },
+        {
+          "ALLEN_G11-12": 19,
+          "ALLEN_per_1000": 0.4,
+          "Action_Quadrant": "1. Goldmine",
+          "G11-12(k)": 49,
+          "G6-12(k)": 240,
+          "Key": "Bhavnagar",
+          "Market_Potential_Index": 83.3,
+          "PCI(Rs L)": 1.7,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 48981
+        },
+        {
+          "ALLEN_G11-12": 145,
+          "ALLEN_per_1000": 4.8,
+          "Action_Quadrant": "2. Defend & Grow",
+          "G11-12(k)": 30,
+          "G6-12(k)": 210,
+          "Key": "Kutch",
+          "Market_Potential_Index": 78,
+          "PCI(Rs L)": 2.6,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 29855
+        },
+        {
+          "ALLEN_G11-12": 31,
+          "ALLEN_per_1000": 0.9,
+          "Action_Quadrant": "1. Goldmine",
+          "G11-12(k)": 36,
+          "G6-12(k)": 204,
+          "Key": "Anand",
+          "Market_Potential_Index": 50.4,
+          "PCI(Rs L)": 1.4,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 35969
+        },
+        {
+          "ALLEN_G11-12": 51,
+          "ALLEN_per_1000": 1.5,
+          "Action_Quadrant": "1. Goldmine",
+          "G11-12(k)": 33,
+          "G6-12(k)": 197,
+          "Key": "Kheda",
+          "Market_Potential_Index": 46.199999999999996,
+          "PCI(Rs L)": 1.4,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 32949
+        },
+        {
+          "ALLEN_G11-12": 43,
+          "ALLEN_per_1000": 1.1,
+          "Action_Quadrant": "1. Goldmine",
+          "G11-12(k)": 40,
+          "G6-12(k)": 193,
+          "Key": "Mahesana",
+          "Market_Potential_Index": 92,
+          "PCI(Rs L)": 2.3,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 39957
+        },
+        {
+          "ALLEN_G11-12": 121,
+          "ALLEN_per_1000": 3.6,
+          "Action_Quadrant": "2. Defend & Grow",
+          "G11-12(k)": 34,
+          "G6-12(k)": 174,
+          "Key": "Valsad",
+          "Market_Potential_Index": 74.80000000000001,
+          "PCI(Rs L)": 2.2,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 33879
+        },
+        {
+          "ALLEN_G11-12": 47,
+          "ALLEN_per_1000": 1.6,
+          "Action_Quadrant": "3. Cash Cow",
+          "G11-12(k)": 29,
+          "G6-12(k)": 173,
+          "Key": "Panchmahal",
+          "Market_Potential_Index": 26.1,
+          "PCI(Rs L)": 0.9,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 28953
+        },
+        {
+          "ALLEN_G11-12": 627,
+          "ALLEN_per_1000": 15.3,
+          "Action_Quadrant": "2. Defend & Grow",
+          "G11-12(k)": 41,
+          "G6-12(k)": 173,
+          "Key": "Gandhinagar",
+          "Market_Potential_Index": 151.70000000000002,
+          "PCI(Rs L)": 3.7,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 40373
+        },
+        {
+          "ALLEN_G11-12": 94,
+          "ALLEN_per_1000": 3.2,
+          "Action_Quadrant": "2. Defend & Grow",
+          "G11-12(k)": 29,
+          "G6-12(k)": 149,
+          "Key": "Sabarkantha",
+          "Market_Potential_Index": 46.400000000000006,
+          "PCI(Rs L)": 1.6,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 28906
+        },
+        {
+          "ALLEN_G11-12": 197,
+          "ALLEN_per_1000": 7.9,
+          "Action_Quadrant": "2. Defend & Grow",
+          "G11-12(k)": 25,
+          "G6-12(k)": 147,
+          "Key": "Bharuch",
+          "Market_Potential_Index": 77.5,
+          "PCI(Rs L)": 3.1,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 24803
+        },
+        {
+          "ALLEN_G11-12": 60,
+          "ALLEN_per_1000": 2.5,
+          "Action_Quadrant": "2. Defend & Grow",
+          "G11-12(k)": 24,
+          "G6-12(k)": 141,
+          "Key": "Surendranagar",
+          "Market_Potential_Index": 45.599999999999994,
+          "PCI(Rs L)": 1.9,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 23940
+        },
+        {
+          "ALLEN_G11-12": 37,
+          "ALLEN_per_1000": 1.5,
+          "Action_Quadrant": "1. Goldmine",
+          "G11-12(k)": 24,
+          "G6-12(k)": 130,
+          "Key": "Patan",
+          "Market_Potential_Index": 45.599999999999994,
+          "PCI(Rs L)": 1.9,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 23963
+        },
+        {
+          "ALLEN_G11-12": 58,
+          "ALLEN_per_1000": 2,
+          "Action_Quadrant": "3. Cash Cow",
+          "G11-12(k)": 29,
+          "G6-12(k)": 128,
+          "Key": "Junagadh",
+          "Market_Potential_Index": 37.7,
+          "PCI(Rs L)": 1.3,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 28942
+        },
+        {
+          "ALLEN_G11-12": 33,
+          "ALLEN_per_1000": 1.1,
+          "Action_Quadrant": "1. Goldmine",
+          "G11-12(k)": 29,
+          "G6-12(k)": 122,
+          "Key": "Navsari",
+          "Market_Potential_Index": 63.800000000000004,
+          "PCI(Rs L)": 2.2,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 28967
+        },
+        {
+          "ALLEN_G11-12": 39,
+          "ALLEN_per_1000": 1.8,
+          "Action_Quadrant": "3. Cash Cow",
+          "G11-12(k)": 22,
+          "G6-12(k)": 122,
+          "Key": "Amreli",
+          "Market_Potential_Index": 33,
+          "PCI(Rs L)": 1.5,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 21961
+        },
+        {
+          "ALLEN_G11-12": 73,
+          "ALLEN_per_1000": 3.3,
+          "Action_Quadrant": "2. Defend & Grow",
+          "G11-12(k)": 22,
+          "G6-12(k)": 121,
+          "Key": "Jamnagar",
+          "Market_Potential_Index": 63.8,
+          "PCI(Rs L)": 2.9,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 21927
+        },
+        {
+          "ALLEN_G11-12": 73,
+          "ALLEN_per_1000": 3,
+          "Action_Quadrant": "3. Cash Cow",
+          "G11-12(k)": 24,
+          "G6-12(k)": 114,
+          "Key": "Aravalli",
+          "Market_Potential_Index": 38.400000000000006,
+          "PCI(Rs L)": 1.6,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 23927
+        },
+        {
+          "ALLEN_G11-12": 81,
+          "ALLEN_per_1000": 3.5,
+          "Action_Quadrant": "3. Cash Cow",
+          "G11-12(k)": 23,
+          "G6-12(k)": 113,
+          "Key": "Gir Somnath",
+          "Market_Potential_Index": 29.900000000000002,
+          "PCI(Rs L)": 1.3,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 22919
+        },
+        {
+          "ALLEN_G11-12": 32,
+          "ALLEN_per_1000": 1.5,
+          "Action_Quadrant": "4. Deprioritize",
+          "G11-12(k)": 22,
+          "G6-12(k)": 111,
+          "Key": "Mahisagar",
+          "Market_Potential_Index": 22,
+          "PCI(Rs L)": 1,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 21968
+        },
+        {
+          "ALLEN_G11-12": 64,
+          "ALLEN_per_1000": 3.6,
+          "Action_Quadrant": "2. Defend & Grow",
+          "G11-12(k)": 18,
+          "G6-12(k)": 98,
+          "Key": "Morbi",
+          "Market_Potential_Index": 43.199999999999996,
+          "PCI(Rs L)": 2.4,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 17936
+        },
+        {
+          "ALLEN_G11-12": 7,
+          "ALLEN_per_1000": 0.5,
+          "Action_Quadrant": "4. Deprioritize",
+          "G11-12(k)": 14,
+          "G6-12(k)": 86,
+          "Key": "Chhota Udaipur",
+          "Market_Potential_Index": 42,
+          "PCI(Rs L)": 3,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 13993
+        },
+        {
+          "ALLEN_G11-12": 11,
+          "ALLEN_per_1000": 0.9,
+          "Action_Quadrant": "4. Deprioritize",
+          "G11-12(k)": 12,
+          "G6-12(k)": 69,
+          "Key": "Botad",
+          "Market_Potential_Index": 33.599999999999994,
+          "PCI(Rs L)": 2.8,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 11989
+        },
+        {
+          "ALLEN_G11-12": 41,
+          "ALLEN_per_1000": 3.2,
+          "Action_Quadrant": "3. Cash Cow",
+          "G11-12(k)": 13,
+          "G6-12(k)": 67,
+          "Key": "Tapi",
+          "Market_Potential_Index": 32.5,
+          "PCI(Rs L)": 2.5,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 12959
+        },
+        {
+          "ALLEN_G11-12": 9,
+          "ALLEN_per_1000": 1,
+          "Action_Quadrant": "4. Deprioritize",
+          "G11-12(k)": 9,
+          "G6-12(k)": 66,
+          "Key": "Devbhumi Dwaraka",
+          "Market_Potential_Index": 26.099999999999998,
+          "PCI(Rs L)": 2.9,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 8991
+        },
+        {
+          "ALLEN_G11-12": 2,
+          "ALLEN_per_1000": 0.2,
+          "Action_Quadrant": "4. Deprioritize",
+          "G11-12(k)": 9,
+          "G6-12(k)": 54,
+          "Key": "Narmada",
+          "Market_Potential_Index": 27.900000000000002,
+          "PCI(Rs L)": 3.1,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 8998
+        },
+        {
+          "ALLEN_G11-12": 27,
+          "ALLEN_per_1000": 2.7,
+          "Action_Quadrant": "3. Cash Cow",
+          "G11-12(k)": 10,
+          "G6-12(k)": 48,
+          "Key": "Porbandar",
+          "Market_Potential_Index": 13,
+          "PCI(Rs L)": 1.3,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 9973
+        },
+        {
+          "ALLEN_G11-12": 1,
+          "ALLEN_per_1000": 0.2,
+          "Action_Quadrant": "4. Deprioritize",
+          "G11-12(k)": 5,
+          "G6-12(k)": 32,
+          "Key": "Dang",
+          "Market_Potential_Index": 7.5,
+          "PCI(Rs L)": 1.5,
+          "State": "Gujarat",
+          "Untapped_Students_Estimate": 4999
+        }
+      ]
+    },
+    "encoding": {
+      "color": {
+        "field": "Action_Quadrant",
+        "scale": {
+          "domain": [
+            "0. Current Hubs",
+            "1. Goldmine",
+            "2. Defend & Grow",
+            "3. Cash Cow",
+            "4. Deprioritize"
+          ],
+          "range": ["#17202A", "#E74C3C", "#E67E22", "#3498DB", "#BDC3C7"]
+        },
+        "title": "Strategic Priority",
+        "type": "nominal"
+      },
+      "size": {
+        "field": "Untapped_Students_Estimate",
+        "scale": {"range": [50, 1500]},
+        "title": "Untapped Headroom",
+        "type": "quantitative"
+      },
+      "tooltip": [
+        {"field": "Key", "title": "District", "type": "nominal"},
+        {
+          "field": "Action_Quadrant",
+          "title": "Priority Level",
+          "type": "nominal"
+        },
+        {
+          "field": "Untapped_Students_Estimate",
+          "title": "Est. Untapped Students",
+          "type": "quantitative"
+        },
+        {
+          "field": "ALLEN_per_1000",
+          "title": "Penetration (/1k)",
+          "type": "quantitative"
+        },
+        {
+          "field": "Market_Potential_Index",
+          "title": "Potential Index",
+          "type": "quantitative"
+        }
+      ],
+      "x": {
+        "field": "ALLEN_per_1000",
+        "scale": {"domain": [0, 24.907272727272726]},
+        "title": "Market Penetration (Students per 1,000)",
+        "type": "quantitative"
+      },
+      "y": {
+        "field": "Market_Potential_Index",
+        "scale": {"domain": [0, 631.8527272727273]},
+        "title": "Wealth & Volume Potential (Pop × PCI)",
+        "type": "quantitative"
+      }
+    },
+    "height": 500,
+    "mark": {"opacity": 0.85, "type": "circle"},
+    "selection": {
+      "selector007": {
+        "bind": "scales",
+        "encodings": ["x", "y"],
+        "type": "interval"
+      }
+    },
+    "title": "Interactive Expansion Matrix: All 33 Gujarat Districts",
+    "width": 800,
+    "view": {"stroke": "transparent"}
+  }
+};
+    vegaEmbed("#vis", spec, {mode: "vega-lite"}).then(console.log).catch(console.warn);
+  </script>
+</body>
+</html>
